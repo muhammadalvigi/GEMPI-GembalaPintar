@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Di belakang proxy HTTPS Railway, agar URL & cookie terbaca https.
         $middleware->trustProxies(at: '*');
+        // Tunnel (devtunnels/trycloudflare) meneruskan Host localhost, sehingga
+        // URL absolut & redirect login menunjuk localhost dan sesi hilang.
+        $middleware->web(append: [
+            \App\Http\Middleware\ForceTunnelRootUrl::class,
+        ]);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
@@ -23,16 +28,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(function (Request $request) {
             // Arahkan ke login guru jika berada di URL guru
             if ($request->is('guru') || $request->is('guru/*')) {
-                return route('login.guru'); 
+                return route('login.guru', [], false); 
             }
 
             // Arahkan ke login ortu jika berada di URL ortu
             if ($request->is('ortu') || $request->is('ortu/*')) {
-                return route('login.ortu'); 
+                return route('login.ortu', [], false); 
             }
             
             // Arahkan ke login admin sebagai default
-            return route('login.admin'); 
+            return route('login.admin', [], false); 
         });
 
     })

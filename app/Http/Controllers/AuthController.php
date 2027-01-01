@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('admin.dasbor'))->with('success', 'Berhasil masuk sebagai Administrator!');
+            return $this->redirectAfterLogin('admin.dasbor')->with('success', 'Berhasil masuk sebagai Administrator!');
         }
 
         return back()->withErrors([
@@ -54,7 +54,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('guru.dasbor'))->with('success', 'Berhasil masuk ke Portal Guru!');
+            return $this->redirectAfterLogin('guru.dasbor')->with('success', 'Berhasil masuk ke Portal Guru!');
         }
 
         return back()->withErrors([
@@ -84,7 +84,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('ortu.dasbor'))->with('success', 'Berhasil masuk ke Portal Wali Murid!');
+            return $this->redirectAfterLogin('ortu.dasbor')->with('success', 'Berhasil masuk ke Portal Wali Murid!');
         }
 
         return back()->withErrors([
@@ -102,5 +102,28 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/')->with('success', 'Anda telah berhasil keluar sistem.');
+    }
+
+    /**
+     * Redirect setelah login memakai path relatif.
+     *
+     * URL intended yang tersimpan di sesi bisa absolut menunjuk
+     * http://localhost:8000/... bila aplikasi diakses lewat tunnel;
+     * mengikutinya membuat cookie sesi domain tunnel tidak terkirim dan
+     * pengguna kembali ke halaman login tanpa pesan error. Ambil path-nya
+     * saja agar tetap di host yang sedang dipakai browser.
+     */
+    private function redirectAfterLogin(string $routeName)
+    {
+        $intended = session()->pull('url.intended');
+
+        if ($intended) {
+            $path = parse_url($intended, PHP_URL_PATH) ?: '/';
+            $query = parse_url($intended, PHP_URL_QUERY);
+
+            return redirect($query ? $path.'?'.$query : $path);
+        }
+
+        return redirect(route($routeName, [], false));
     }
 }

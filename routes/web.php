@@ -20,7 +20,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/login', function () {
-    return redirect()->route('login.admin');
+    return redirect(route('login.admin', [], false));
 })->name('login');
 
 
