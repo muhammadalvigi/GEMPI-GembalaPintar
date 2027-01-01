@@ -24,6 +24,7 @@
     <style>
         body { font-family: 'Nunito', sans-serif; }
         [x-cloak] { display: none !important; }
+        #sidebar a.w-12, #sidebar button.w-12 { padding-left: 0; padding-right: 0; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
@@ -57,13 +58,13 @@
     </div>
 
     <!-- SIDEBAR FIXED DI KIRI -->
-    <aside id="sidebar" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false" :class="(sidebarOpen || sidebarHovered) ? 'w-72' : 'w-[85px]'" class="bg-white border-r border-slate-200/80 h-screen flex flex-col justify-between shrink-0 shadow-sm z-30 transition-[width] duration-300 ease-in-out relative overflow-hidden">
+    <aside id="sidebar" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false" :style="(sidebarOpen || sidebarHovered) ? 'width:18rem' : 'width:85px'" style="width:18rem" class="bg-white border-r border-slate-200/80 h-screen flex flex-col justify-between shrink-0 shadow-sm z-30 transition-[width] duration-300 ease-in-out relative overflow-hidden">
         
         <div class="flex flex-col h-full overflow-hidden">
             <!-- Header Logo Sidebar -->
             <div class="p-5 border-b border-slate-100 flex items-center gap-3.5 bg-gradient-to-r from-blue-50/50 to-indigo-50/30 shrink-0 h-20 transition-all duration-300" :class="(sidebarOpen || sidebarHovered) ? 'justify-start px-5' : 'justify-center px-0'">
                 <img src="{{ asset('logogb1.png') }}" alt="Logo SD Gembala Baik 1" class="w-11 h-11 object-contain drop-shadow-sm shrink-0">
-                <div x-show="sidebarOpen || sidebarHovered" x-cloak class="whitespace-nowrap transition-opacity duration-200">
+                <div x-show="sidebarOpen || sidebarHovered" class="whitespace-nowrap transition-opacity duration-200">
                     <h2 class="font-black text-base text-darkBlue tracking-tight leading-snug">SD Gembala Baik 1</h2>
                     <p class="text-[11px] font-bold text-primary tracking-wider uppercase">Portal Guru Pengampu</p>
                 </div>
@@ -72,21 +73,21 @@
             <!-- List Menu Navigasi (SISA 3 MENU UTAMA) -->
             <div class="py-4 space-y-4 mt-2 flex-1 overflow-y-auto hide-scrollbar">
                 <div>
-                    <p x-show="sidebarOpen || sidebarHovered" x-cloak class="px-6 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Menu Utama</p>
+                    <p x-show="sidebarOpen || sidebarHovered" class="px-6 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Menu Utama</p>
                     
-                    <a href="{{ route('guru.dasbor') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 mb-1 {{ request()->routeIs('guru.dasbor*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
+                    <a href="{{ route('guru.dasbor') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 px-6 py-3 w-[92%] rounded-r-full gap-3.5 mb-1 {{ request()->routeIs('guru.dasbor*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
                         <i class="fas fa-home w-5 text-center {{ request()->routeIs('guru.dasbor*') ? 'text-white' : 'text-slate-400' }}"></i> 
-                        <span x-show="sidebarOpen || sidebarHovered" x-cloak class="whitespace-nowrap">Ringkasan Guru</span>
+                        <span x-show="sidebarOpen || sidebarHovered" class="whitespace-nowrap">Ringkasan Guru</span>
                     </a>
 
-                    <a href="{{ route('guru.siswa') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 mb-1 {{ request()->routeIs('guru.siswa*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
+                    <a href="{{ route('guru.siswa') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 px-6 py-3 w-[92%] rounded-r-full gap-3.5 mb-1 {{ request()->routeIs('guru.siswa*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
                         <i class="fas fa-user-graduate w-5 text-center {{ request()->routeIs('guru.siswa*') ? 'text-white' : 'text-slate-400' }}"></i> 
-                        <span x-show="sidebarOpen || sidebarHovered" x-cloak class="whitespace-nowrap">Data Siswa Diajar</span>
+                        <span x-show="sidebarOpen || sidebarHovered" class="whitespace-nowrap">Data Siswa Diajar</span>
                     </a>
 
-                    <a href="{{ route('guru.jadwal') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 mb-1 {{ request()->routeIs('guru.jadwal*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
+                    <a href="{{ route('guru.jadwal') }}" class="group relative flex items-center font-bold text-sm transition-all duration-200 px-6 py-3 w-[92%] rounded-r-full gap-3.5 mb-1 {{ request()->routeIs('guru.jadwal*') ? 'bg-primary text-white shadow-lg shadow-blue-500/30' : 'text-slate-600 hover:bg-slate-50 hover:text-primary' }}" :class="(sidebarOpen || sidebarHovered) ? 'px-6 py-3 w-[92%] rounded-r-full gap-3.5' : 'w-12 h-12 justify-center mx-auto rounded-2xl py-0'">
                         <i class="fas fa-calendar-alt w-5 text-center {{ request()->routeIs('guru.jadwal*') ? 'text-white' : 'text-slate-400' }}"></i> 
-                        <span x-show="sidebarOpen || sidebarHovered" x-cloak class="whitespace-nowrap">Jadwal Mengajar</span>
+                        <span x-show="sidebarOpen || sidebarHovered" class="whitespace-nowrap">Jadwal Mengajar</span>
                     </a>
                 </div>
             </div>
@@ -97,7 +98,7 @@
                     @csrf
                     <button type="submit" class="group relative w-full flex items-center justify-center font-bold text-sm bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all duration-200 border border-rose-100" :class="(sidebarOpen || sidebarHovered) ? 'px-4 py-3 rounded-2xl gap-2' : 'w-12 h-12 rounded-2xl mx-auto px-0'">
                         <i class="fas fa-sign-out-alt text-lg shrink-0"></i>
-                        <span x-show="sidebarOpen || sidebarHovered" x-cloak class="whitespace-nowrap">Keluar Sistem</span>
+                        <span x-show="sidebarOpen || sidebarHovered" class="whitespace-nowrap">Keluar Sistem</span>
                         <div x-show="!(sidebarOpen || sidebarHovered)" class="absolute left-full ml-4 px-3 py-2 bg-rose-600 text-white text-[11px] font-bold rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-xl">Keluar Sistem<div class="absolute right-full top-1/2 -translate-y-1/2 border-[5px] border-transparent border-r-rose-600"></div></div>
                     </button>
                 </form>
@@ -295,5 +296,15 @@
         }
     </script>
     @stack('scripts')
+<script>
+    // Fallback bila CDN Alpine gagal dimuat: sidebar tetap terbaca penuh.
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            if (!window.Alpine) {
+                document.querySelectorAll('[x-cloak]').forEach(function (el) { el.removeAttribute('x-cloak'); });
+            }
+        }, 1200);
+    });
+    </script>
 </body>
 </html>
