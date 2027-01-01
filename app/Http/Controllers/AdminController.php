@@ -1296,7 +1296,7 @@ class AdminController extends Controller
         $userTable = $this->getUserTable();
         $this->ensureUserColumns($userTable);
 
-        $guru = User::findOrFail($id);
+        $guru = User::where('role', 'guru')->findOrFail($id);
         $namaLama = $guru->name;
         $waliKelasLama = $this->normalizeKelas($guru->wali_kelas);
 
@@ -1439,7 +1439,7 @@ class AdminController extends Controller
 
     public function destroyGuru($id)
     {
-        $guru = User::findOrFail($id);
+        $guru = User::where('role', 'guru')->findOrFail($id);
         $taAktifId = $this->getTahunAjaranAktifId();
 
         // Cegah penghapusan jika guru masih memiliki jadwal pada tahun ajaran aktif
@@ -2254,6 +2254,12 @@ class AdminController extends Controller
             $rawEmail   = $getValue('email');
 
             $existing = DB::table($userTable)->where('username', $username)->first();
+
+            // Jangan pernah menimpa akun guru/admin lewat import siswa
+            if ($existing && ($existing->role ?? 'ortu') !== 'ortu') {
+                $skipped++;
+                continue;
+            }
 
             if ($rawEmail !== '' && filter_var($rawEmail, FILTER_VALIDATE_EMAIL)) {
                 $emailSave = $rawEmail;
@@ -3773,7 +3779,7 @@ class AdminController extends Controller
 
     public function inputNilai($siswa_id)
     {
-        $siswa = User::findOrFail($siswa_id);
+        $siswa = User::where('role', 'ortu')->findOrFail($siswa_id);
         $taAktifId = $this->getTahunAjaranAktifId();
 
         if (request()->filled('tahun_ajaran_id') && (int) request()->input('tahun_ajaran_id') !== $taAktifId) {
@@ -3831,7 +3837,7 @@ class AdminController extends Controller
             return redirect()->back()->withErrors(['Tabel database nilai belum siap.']);
         }
 
-        $siswa = User::findOrFail($siswa_id);
+        $siswa = User::where('role', 'ortu')->findOrFail($siswa_id);
         $taAktifId = $this->getTahunAjaranAktifId();
 
         if ($request->filled('tahun_ajaran_id') && (int) $request->input('tahun_ajaran_id') !== $taAktifId) {
@@ -3924,7 +3930,7 @@ class AdminController extends Controller
             ]);
         }
 
-        $siswa = User::findOrFail($siswa_id);
+        $siswa = User::where('role', 'ortu')->findOrFail($siswa_id);
         if (Schema::hasTable('riwayat_kelas')) {
             $terdaftarAktif = DB::table('riwayat_kelas')
                 ->where('user_id', $siswa->id)
@@ -3960,7 +3966,7 @@ class AdminController extends Controller
             ]);
         }
 
-        $siswa = User::findOrFail($siswa_id);
+        $siswa = User::where('role', 'ortu')->findOrFail($siswa_id);
         if (Schema::hasTable('riwayat_kelas')) {
             $terdaftarAktif = DB::table('riwayat_kelas')
                 ->where('user_id', $siswa->id)
@@ -4047,7 +4053,7 @@ class AdminController extends Controller
 
     public function cetakRapor(Request $request, $siswa_id)
     {
-        $siswa = User::findOrFail($siswa_id);
+        $siswa = User::where('role', 'ortu')->findOrFail($siswa_id);
         $ta_default = $this->getTahunAjaranAktif();
         $ta_aktif = $request->filled('tahun_ajaran_id')
             ? (TahunAjaran::find($request->query('tahun_ajaran_id')) ?? $ta_default)

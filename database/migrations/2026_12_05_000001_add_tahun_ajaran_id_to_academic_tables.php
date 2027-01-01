@@ -35,7 +35,7 @@ return new class extends Migration
         if (Schema::hasTable('tahun_ajaran')) {
             $firstTaId = DB::table('tahun_ajaran')
                 ->orderBy('nama_tahun', 'asc')
-                ->orderByRaw("FIELD(semester, 'Ganjil', 'Genap') ASC")
+                ->orderByRaw("CASE WHEN LOWER(TRIM(semester)) = 'ganjil' THEN 1 ELSE 2 END ASC")
                 ->value('id');
 
             if ($firstTaId) {

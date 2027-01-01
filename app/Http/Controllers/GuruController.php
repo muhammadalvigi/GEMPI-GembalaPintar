@@ -223,7 +223,7 @@ class GuruController extends Controller
 
         $qJadwals = Jadwal::with('kelas')
             ->where('guru_id', $guru->id)
-            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')")
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END")
             ->orderBy('jam_mulai', 'asc');
         $jadwals = $this->applyTahunAjaranFilter($qJadwals, 'jadwal', $taId)->get();
 
@@ -241,7 +241,7 @@ class GuruController extends Controller
 
         $qJadwals = Jadwal::where('guru_id', $guru_id)
             ->with(['kelas'])
-            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')")
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END")
             ->orderBy('jam_mulai');
         $jadwals = $this->applyTahunAjaranFilter($qJadwals, 'jadwal', $taId)->get();
 
@@ -303,7 +303,7 @@ class GuruController extends Controller
 
         $qJadwals = Jadwal::with('kelas')
             ->where('guru_id', $guru->id)
-            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')")
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END")
             ->orderBy('jam_mulai');
         $jadwals = $this->applyTahunAjaranFilter($qJadwals, 'jadwal', $taId)->get();
 
@@ -363,7 +363,7 @@ class GuruController extends Controller
         $request->validate([
             'jadwal_ids'  => 'required|array',
             'judul'       => 'required|string|max:255',
-            'file_materi' => 'nullable|file|max:10240',
+            'file_materi' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         $guru = $this->getAuthGuru();
@@ -411,7 +411,7 @@ class GuruController extends Controller
             'judul'         => 'required|string|max:255',
             'waktu_mulai'   => 'required|date',
             'tenggat_waktu' => 'required|date|after:waktu_mulai',
-            'file_tugas'    => 'nullable|file|max:10240',
+            'file_tugas'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         $guru = $this->getAuthGuru();
@@ -465,7 +465,7 @@ class GuruController extends Controller
 
         $qJadwals = Jadwal::with('kelas')
             ->where('guru_id', $guru->id)
-            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')");
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END");
         $jadwals = $this->applyTahunAjaranFilter($qJadwals, 'jadwal', $taId)->get();
 
         $jadwal_id = $request->query('jadwal_id');
@@ -848,7 +848,7 @@ class GuruController extends Controller
         $request->validate([
             'judul'       => 'required|string|max:255',
             'deskripsi'   => 'nullable|string',
-            'file_materi' => 'nullable|file|max:10240',
+            'file_materi' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         $guru = $this->getAuthGuru();
@@ -889,7 +889,7 @@ class GuruController extends Controller
             'deskripsi'     => 'required|string',
             'waktu_mulai'   => 'required|date',
             'tenggat_waktu' => 'required|date|after:waktu_mulai',
-            'file_tugas'    => 'nullable|file|max:10240',
+            'file_tugas'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         $guru = $this->getAuthGuru();

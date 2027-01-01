@@ -5,18 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
-class DataMasterController extends Controller
+class RaporController extends Controller
 {
 public function simpan(Request $request, $id)
 {
     $siswa = \App\Models\User::findOrFail($id);
-    $taAktif = \Illuminate\Support\Facades\Schema::hasTable('tahun_akademiks')
-        ? \Illuminate\Support\Facades\DB::table('tahun_akademiks')->where('is_aktif', 1)->first()
+    $taAktif = \Illuminate\Support\Facades\Schema::hasTable('tahun_ajaran')
+        ? \Illuminate\Support\Facades\DB::table('tahun_ajaran')->where('is_active', 1)->first()
         : null;
 
     $mapelInputs = $request->input('mapel', []);
-    $columns = \Illuminate\Support\Facades\Schema::hasTable('nilais')
-        ? \Illuminate\Support\Facades\Schema::getColumnListing('nilais')
+    $columns = \Illuminate\Support\Facades\Schema::hasTable('nilai_rapor')
+        ? \Illuminate\Support\Facades\Schema::getColumnListing('nilai_rapor')
         : [];
 
     foreach ($mapelInputs as $namaMapel => $data) {
@@ -66,16 +66,16 @@ public function simpan(Request $request, $id)
         if (in_array('nilai_keterampilan', $columns)) $payload['nilai_keterampilan'] = $nk;
         if (in_array('deskripsi_np', $columns)) $payload['deskripsi_np'] = $deskNp;
         if (in_array('deskripsi_nk', $columns)) $payload['deskripsi_nk'] = $deskNk;
-        if ($taAktif && in_array('tahun_akademik_id', $columns)) {
-            $payload['tahun_akademik_id'] = $taAktif->id;
+        if ($taAktif && in_array('tahun_ajaran_id', $columns)) {
+            $payload['tahun_ajaran_id'] = $taAktif->id;
         }
 
-        $existing = \Illuminate\Support\Facades\DB::table('nilais')->where($where)->first();
+        $existing = \Illuminate\Support\Facades\DB::table('nilai_rapor')->where($where)->first();
         if ($existing) {
-            \Illuminate\Support\Facades\DB::table('nilais')->where('id', $existing->id)->update($payload);
+            \Illuminate\Support\Facades\DB::table('nilai_rapor')->where('id', $existing->id)->update($payload);
         } else {
             $payload['created_at'] = now();
-            \Illuminate\Support\Facades\DB::table('nilais')->insert(array_merge($where, $payload));
+            \Illuminate\Support\Facades\DB::table('nilai_rapor')->insert(array_merge($where, $payload));
         }
     }
 

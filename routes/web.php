@@ -35,15 +35,15 @@ Route::get('/login/admin', function () { return view('auth.login-admin'); })->na
 // =================================================================
 // 3. RUTE PROSES LOGIN
 // =================================================================
-Route::post('/login-guru', [AuthController::class, 'loginGuru'])->name('login.guru.submit');
-Route::post('/login-ortu', [AuthController::class, 'loginOrtu'])->name('login.ortu.submit');
-Route::post('/login/admin', [AuthController::class, 'loginAdmin'])->name('login.admin.submit');
+Route::post('/login-guru', [AuthController::class, 'loginGuru'])->middleware('throttle:10,1')->name('login.guru.submit');
+Route::post('/login-ortu', [AuthController::class, 'loginOrtu'])->middleware('throttle:10,1')->name('login.ortu.submit');
+Route::post('/login/admin', [AuthController::class, 'loginAdmin'])->middleware('throttle:10,1')->name('login.admin.submit');
 
 
 // =================================================================
 // 4. RUTE PORTAL ADMIN (DENGAN PROTEKSI AUTHENTICATION)
 // =================================================================
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
     // Pengalih Tampilan Tahun Ajaran Global Admin (Session - Tidak Mengubah TA Aktif Guru/Siswa)
     Route::post('/tahun-ajaran/switch', [TahunAjaranController::class, 'switchView'])->name('ta.switch');
@@ -416,7 +416,7 @@ $resetNilaiKirimanTugas = function ($kiriman) use ($getTahunAjaranAktifId, $appl
 // =================================================================
 // 7. RUTE PORTAL GURU (DENGAN PROTEKSI AUTHENTICATION)
 // =================================================================
-Route::middleware(['auth'])->prefix('guru')->name('guru.')->group(function () use ($resetNilaiKirimanTugas, $resolveSiswaId, $resolveMapelId, $getTahunAjaranAktifId, $applyTahunAjaranFilter) {
+Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () use ($resetNilaiKirimanTugas, $resolveSiswaId, $resolveMapelId, $getTahunAjaranAktifId, $applyTahunAjaranFilter) {
     
     // Dasbor & Profil
     Route::get('/dasbor', [GuruController::class, 'dashboard'])->name('dasbor');
@@ -777,7 +777,7 @@ Route::middleware(['auth'])->prefix('guru')->name('guru.')->group(function () us
                 $table->timestamps();
             });
         }
-        return view('guru.pengumpulan-tugas');
+        return redirect()->route('guru.materi-tugas');
     })->name('pengumpulan-tugas');
 
     // Simpan / Edit Nilai Tugas
@@ -1165,15 +1165,15 @@ Route::middleware(['auth'])->prefix('guru')->name('guru.')->group(function () us
 // =================================================================
 Route::get('/ortu/dasbor-alias', function() {
     return redirect()->route('ortu.dasbor');
-})->middleware(['auth'])->name('dasbor.ortu');
+})->middleware(['auth', 'role:ortu'])->name('dasbor.ortu');
 
-Route::middleware(['auth'])->prefix('ortu')->name('ortu.')->group(function () use ($resetNilaiKirimanTugas, $resolveSiswaId, $getTahunAjaranAktifId, $applyTahunAjaranFilter) {
+Route::middleware(['auth', 'role:ortu'])->prefix('ortu')->name('ortu.')->group(function () use ($resetNilaiKirimanTugas, $resolveSiswaId, $getTahunAjaranAktifId, $applyTahunAjaranFilter) {
     Route::get('/dasbor', function () { return view('ortu.dasbor-ortu'); })->name('dasbor');
     Route::get('/jadwal', function () { return view('ortu.jadwal'); })->name('jadwal');
     Route::get('/materi-tugas', function () { return view('ortu.materi-tugas'); })->name('materi-tugas');
     Route::get('/kehadiran', function () { return view('ortu.kehadiran'); })->name('kehadiran');
     Route::get('/tugas', function () { return view('ortu.tugas'); })->name('tugas');
-    Route::get('/rapor', function () { return view('ortu.rapor'); })->name('rapor');
+    Route::get('/rapor', function () { return redirect()->route('ortu.nilai'); })->name('rapor');
     Route::get('/nilai', function () { return view('ortu.nilai'); })->name('nilai');
     Route::get('/pengaturan', function () { return view('ortu.pengaturan'); })->name('pengaturan');
 
@@ -1482,7 +1482,10 @@ Route::middleware(['auth'])->prefix('ortu')->name('ortu.')->group(function () us
         $viewUrl = route('ortu.file.lihat', ['jenis' => $jenis, 'id' => $id]);
         $downloadUrl = route('ortu.file.unduh', ['jenis' => $jenis, 'id' => $id]);
 
-        $namaLengkap = $ekstensi ? $judul . '.' . $ekstensi : $judul;
+        $namaLengkap = e($ekstensi ? $judul . '.' . $ekstensi : $judul);
+        $extJson = json_encode($ekstensi);
+        $viewUrlJson = json_encode($viewUrl);
+        $downloadUrlJson = json_encode($downloadUrl);
         $extUpper = strtoupper($ekstensi ?: 'FILE');
         $subTitle = $jenis === 'tugas'
             ? 'Tampilan layar penuh soal & tugas pembelajaran'
@@ -1534,9 +1537,9 @@ Route::middleware(['auth'])->prefix('ortu')->name('ortu.')->group(function () us
 
     <script>
         (async function() {
-            const ext = "{$ekstensi}";
-            const viewUrl = "{$viewUrl}";
-            const downloadUrl = "{$downloadUrl}";
+            const ext = {$extJson};
+            const viewUrl = {$viewUrlJson};
+            const downloadUrl = {$downloadUrlJson};
             const container = document.getElementById('docContainer');
 
             try {

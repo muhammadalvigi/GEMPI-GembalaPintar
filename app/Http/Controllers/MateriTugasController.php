@@ -57,7 +57,7 @@ class MateriTugasController extends Controller
     {
         $request->validate([
             'judul'       => 'required|string|max:255',
-            'file_materi' => 'nullable|file|max:10240', // Maks 10MB
+            'file_materi' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240', // Maks 10MB
         ]);
 
         $jadwal = Jadwal::findOrFail($jadwal_id);
@@ -90,7 +90,7 @@ class MateriTugasController extends Controller
 
         $request->validate([
             'judul'       => 'required|string|max:255',
-            'file_materi' => 'nullable|file|max:10240',
+            'file_materi' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         if ($request->hasFile('file_materi')) {
@@ -129,7 +129,7 @@ class MateriTugasController extends Controller
             'judul'         => 'required|string|max:255',
             'waktu_mulai'   => 'required|date',
             'tenggat_waktu' => 'required|date|after:waktu_mulai',
-            'file_tugas'    => 'nullable|file|max:10240',
+            'file_tugas'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         $jadwal = Jadwal::findOrFail($jadwal_id);
@@ -166,7 +166,7 @@ class MateriTugasController extends Controller
             'judul'         => 'required|string|max:255',
             'waktu_mulai'   => 'required|date',
             'tenggat_waktu' => 'required|date|after:waktu_mulai',
-            'file_tugas'    => 'nullable|file|max:10240',
+            'file_tugas'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt|max:10240',
         ]);
 
         if ($request->hasFile('file_tugas')) {
