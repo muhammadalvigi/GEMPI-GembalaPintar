@@ -44,6 +44,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         
         $exceptions->render(function (TokenMismatchException $e, $request) {
+            // Token CSRF tidak cocok saat login (mis. cookie sesi tidak
+            // tersimpan lewat tunnel): kembali ke form dengan pesan jelas,
+            // bukan halaman 419 yang tampak seperti login diam berputar.
+            if ($request->is('login/admin', 'login-guru', 'login-ortu')) {
+                return redirect($request->path() === 'login/admin' ? route('login.admin', [], false) : '/'.$request->path())
+                    ->with('error', 'Sesi login kedaluwarsa atau cookie tidak tersimpan. Muat ulang halaman ini lalu coba lagi.');
+            }
+
             if ($request->is('logout')) {
                 // Bersihkan sesi secara paksa jika token kedaluwarsa, lalu arahkan ke beranda
                 Auth::logout();

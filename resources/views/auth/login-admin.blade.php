@@ -45,12 +45,15 @@
         </div>
 
         <!-- ================= KOTAK PESAN ERROR ================= -->
-        @if($errors->any())
+        @if($errors->any() || session('error'))
             <div class="bg-red-50 border border-red-200 text-red-600 p-4 rounded-2xl mb-6 text-sm font-bold shadow-sm" data-aos="fade-up" data-aos-delay="550">
                 <div class="flex items-center gap-2 mb-1">
                     <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Gagal Masuk!
                 </div>
                 <ul class="list-disc list-inside font-medium ml-1 text-xs">
+                    @if(session('error'))
+                        <li>{{ session('error') }}</li>
+                    @endif
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach

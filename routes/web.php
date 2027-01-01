@@ -26,10 +26,32 @@ Route::get('/login', function () {
 
 // =================================================================
 // 2. RUTE HALAMAN LOGIN
+// Pengguna yang sudah masuk diarahkan ke dasbor role-nya. Tanpa ini,
+// login yang berhasil tetapi ter-redirect kembali ke halaman login
+// tampak seperti gagal berputar tanpa pesan error.
 // =================================================================
-Route::get('/login-guru', function () { return view('auth.login-guru'); })->name('login.guru');
-Route::get('/login-ortu', function () { return view('auth.login-ortu'); })->name('login.ortu');
-Route::get('/login/admin', function () { return view('auth.login-admin'); })->name('login.admin');
+$loginPage = function (string $view) {
+    $user = auth()->user();
+
+    if ($user) {
+        $dashboard = match ($user->role) {
+            'admin' => 'admin.dasbor',
+            'guru' => 'guru.dasbor',
+            'ortu' => 'ortu.dasbor',
+            default => null,
+        };
+
+        if ($dashboard) {
+            return redirect(route($dashboard, [], false));
+        }
+    }
+
+    return view($view);
+};
+
+Route::get('/login-guru', fn () => $loginPage('auth.login-guru'))->name('login.guru');
+Route::get('/login-ortu', fn () => $loginPage('auth.login-ortu'))->name('login.ortu');
+Route::get('/login/admin', fn () => $loginPage('auth.login-admin'))->name('login.admin');
 
 
 // =================================================================
