@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use \App\Models\Concerns\BelongsToTahunAjaran;
 
 class PengumpulanTugas extends Model
 {
+    use BelongsToTahunAjaran;
     use HasFactory;
 
     protected $table = 'pengumpulan_tugas';

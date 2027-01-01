@@ -169,18 +169,77 @@
             </div>
 
             <!-- Header Kanan (Profil Guru & Pengaturan) -->
+            @php
+                $authGuru = auth()->user();
+                $jabatanGuru = trim((string) ($authGuru->jabatan ?? ''));
+
+                if ($jabatanGuru === '' && $authGuru) {
+                    foreach (['gurus', 'guru'] as $guruTable) {
+                        if (\Illuminate\Support\Facades\Schema::hasTable($guruTable) && \Illuminate\Support\Facades\Schema::hasColumn($guruTable, 'jabatan')) {
+                            $rowMaster = \Illuminate\Support\Facades\DB::table($guruTable)->where(function ($q) use ($authGuru, $guruTable) {
+                                if (\Illuminate\Support\Facades\Schema::hasColumn($guruTable, 'user_id')) {
+                                    $q->orWhere('user_id', $authGuru->id);
+                                }
+                                if (\Illuminate\Support\Facades\Schema::hasColumn($guruTable, 'username') && !empty($authGuru->username)) {
+                                    $q->orWhere('username', $authGuru->username);
+                                }
+                                if (\Illuminate\Support\Facades\Schema::hasColumn($guruTable, 'nip') && !empty($authGuru->username)) {
+                                    $q->orWhere('nip', $authGuru->username);
+                                }
+                            })->first();
+
+                            if ($rowMaster && !empty(trim((string) $rowMaster->jabatan))) {
+                                $jabatanGuru = trim((string) $rowMaster->jabatan);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if ($jabatanGuru === '' && $authGuru) {
+                    $waliKelasVal = trim((string) ($authGuru->wali_kelas ?? ''));
+                    if ($waliKelasVal !== '') {
+                        if (
+                            stripos($waliKelasVal, 'wali kelas') === 0 ||
+                            in_array(strtolower($waliKelasVal), ['kepala sekolah', 'guru mapel', 'guru mata pelajaran', 'operator', 'staf', 'tata usaha'], true)
+                        ) {
+                            $jabatanGuru = $waliKelasVal;
+                        } else {
+                            $jabatanGuru = 'Wali Kelas ' . $waliKelasVal;
+                        }
+                    }
+                }
+
+                if ($jabatanGuru === '' && $authGuru && \Illuminate\Support\Facades\Schema::hasTable('kelas') && \Illuminate\Support\Facades\Schema::hasColumn('kelas', 'wali_kelas_id')) {
+                    $kelasWali = \Illuminate\Support\Facades\DB::table('kelas')->where('wali_kelas_id', $authGuru->id)->first();
+                    if ($kelasWali && !empty($kelasWali->nama_kelas)) {
+                        $namaKls = trim((string) $kelasWali->nama_kelas);
+                        $jabatanGuru = stripos($namaKls, 'kelas') === 0 ? 'Wali ' . $namaKls : 'Wali Kelas ' . $namaKls;
+                    }
+                }
+
+                if ($jabatanGuru === '') {
+                    $jabatanGuru = 'Guru Mata Pelajaran';
+                }
+
+                $headerFotoPath = ($authGuru && !empty($authGuru->foto))
+                    ? ltrim(preg_replace('#^storage/#', '', (string) $authGuru->foto), '/')
+                    : '';
+                $hasHeaderFoto = $headerFotoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($headerFotoPath);
+            @endphp
+
             <div class="flex items-center gap-4">
                 <div class="relative" x-data="{ openProfil: false }" @mouseenter="openProfil = true" @mouseleave="openProfil = false">
                     <button type="button" class="flex items-center gap-3.5 p-1.5 rounded-2xl hover:bg-slate-100/80 transition-all focus:outline-none">
                         <div class="text-right hidden sm:block">
-                            <p class="font-extrabold text-slate-800 text-sm leading-tight">{{ auth()->user()?->name ?? 'Guru' }}</p>
-                            <p class="text-[11px] font-bold text-primary">Wali Kelas {{ auth()->user()?->wali_kelas ?? 'Umum' }}</p>
+                            <p class="font-extrabold text-slate-800 text-sm leading-tight">{{ $authGuru?->name ?? 'Guru' }}</p>
+                            <p class="text-[11px] font-bold text-primary">{{ $jabatanGuru }}</p>
                         </div>
-                        @if(auth()->check() && auth()->user()->foto)
-                            <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="Profil" class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white pointer-events-none">
+                        @if($hasHeaderFoto)
+                            <img src="{{ asset('storage/' . $headerFotoPath) }}" alt="Profil" class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white pointer-events-none">
                         @else
                             <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-darkBlue text-white font-black flex items-center justify-center border-2 border-white pointer-events-none">
-                                {{ strtoupper(substr(auth()->user()?->name ?? 'G', 0, 1)) }}
+                                {{ strtoupper(substr($authGuru?->name ?? 'G', 0, 1)) }}
                             </div>
                         @endif
                         <i class="fas fa-chevron-down text-xs text-slate-400 pointer-events-none"></i>
@@ -190,13 +249,13 @@
                         <div class="bg-white rounded-2xl shadow-xl border border-slate-100 py-2 overflow-hidden">
                             <div class="px-4 py-2.5 border-b border-slate-100 bg-slate-50/50">
                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Akun Guru</p>
-                                <p class="text-xs font-bold text-slate-800 truncate">{{ auth()->user()?->name ?? 'Guru' }}</p>
+                                <p class="text-xs font-bold text-slate-800 truncate">{{ $authGuru?->name ?? 'Guru' }}</p>
                             </div>
                             
                             <!-- PERBAIKAN: Penambahan Menu Pengaturan Akun -->
-                          <a href="{{ route('guru.pengaturan') }}" class="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors text-left border-b border-slate-50">
-    <i class="fas fa-user-cog w-4 text-center"></i> Pengaturan Akun
-</a>
+                            <a href="{{ route('guru.pengaturan') }}" class="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors text-left border-b border-slate-50">
+                                <i class="fas fa-user-cog w-4 text-center"></i> Pengaturan Akun
+                            </a>
                             
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf

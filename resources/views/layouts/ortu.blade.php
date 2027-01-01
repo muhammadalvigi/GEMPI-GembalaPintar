@@ -181,16 +181,86 @@
                 </div>
             </div>
 
+            @php
+                $headerUser = auth()->user();
+                $headerFotoDb = '';
+                $fotoColumns = ['foto', 'avatar', 'profile_photo_path', 'foto_profil'];
+
+                if ($headerUser) {
+                    foreach ($fotoColumns as $col) {
+                        if (!empty($headerUser->{$col})) {
+                            $headerFotoDb = trim((string) $headerUser->{$col});
+                            break;
+                        }
+                    }
+
+                    // Fallback cek ke tabel siswa / siswas jika foto disimpan di sana
+                    if ($headerFotoDb === '') {
+                        foreach (['siswa', 'siswas'] as $tblSiswa) {
+                            if (\Illuminate\Support\Facades\Schema::hasTable($tblSiswa)) {
+                                $qFoto = \Illuminate\Support\Facades\DB::table($tblSiswa);
+                                $hasCond = false;
+
+                                if (!empty($headerUser->siswa_id)) {
+                                    $qFoto->orWhere('id', $headerUser->siswa_id);
+                                    $hasCond = true;
+                                }
+                                if (\Illuminate\Support\Facades\Schema::hasColumn($tblSiswa, 'user_id')) {
+                                    $qFoto->orWhere('user_id', $headerUser->id);
+                                    $hasCond = true;
+                                }
+                                if (!empty($headerUser->username) && \Illuminate\Support\Facades\Schema::hasColumn($tblSiswa, 'nisn')) {
+                                    $qFoto->orWhere('nisn', $headerUser->username);
+                                    $hasCond = true;
+                                }
+
+                                if ($hasCond) {
+                                    $rowSiswa = $qFoto->first();
+                                    if ($rowSiswa) {
+                                        foreach ($fotoColumns as $col) {
+                                            if (!empty($rowSiswa->{$col})) {
+                                                $headerFotoDb = trim((string) $rowSiswa->{$col});
+                                                break 2;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                $headerFotoUrl = '';
+                if ($headerFotoDb !== '') {
+                    if (str_starts_with($headerFotoDb, 'http://') || str_starts_with($headerFotoDb, 'https://')) {
+                        $headerFotoUrl = $headerFotoDb;
+                    } else {
+                        $cleanHeaderFoto = preg_replace('#^(public/|storage/)#', '', ltrim($headerFotoDb, '/'));
+                        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanHeaderFoto)) {
+                            $headerFotoUrl = asset('storage/' . $cleanHeaderFoto);
+                        } elseif (file_exists(public_path($headerFotoDb))) {
+                            $headerFotoUrl = asset($headerFotoDb);
+                        }
+                    }
+                }
+
+                $headerKelas = trim(preg_replace('/^kelas\s*/i', '', (string) ($headerUser->kelas ?? '6A')));
+            @endphp
+
             <div class="flex items-center gap-4">
                 <div class="relative" x-data="{ openProfil: false }" @mouseenter="openProfil = true" @mouseleave="openProfil = false">
                     <button type="button" class="flex items-center gap-3.5 p-1.5 rounded-2xl hover:bg-slate-100/80 transition-all focus:outline-none">
                         <div class="text-right hidden sm:block">
-                            <p class="font-extrabold text-slate-800 text-sm leading-tight">{{ auth()->user()->name ?? 'Wali Murid' }}</p>
-                            <p class="text-[11px] font-bold text-amber-600">Siswa Kelas {{ auth()->user()->kelas ?? '6A' }}</p>
+                            <p class="font-extrabold text-slate-800 text-sm leading-tight">{{ $headerUser->name ?? 'Wali Murid' }}</p>
+                            <p class="text-[11px] font-bold text-amber-600">Siswa Kelas {{ $headerKelas !== '' ? $headerKelas : '6A' }}</p>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-orange-600 text-white font-black flex items-center justify-center shadow-md border-2 border-white">
-                            {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 2)) }}
-                        </div>
+                        @if($headerFotoUrl !== '')
+                            <img src="{{ $headerFotoUrl }}" alt="{{ $headerUser->name ?? 'Wali Murid' }}" class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white shrink-0">
+                        @else
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-orange-600 text-white font-black flex items-center justify-center shadow-md border-2 border-white shrink-0">
+                                {{ strtoupper(substr($headerUser->name ?? 'O', 0, 2)) }}
+                            </div>
+                        @endif
                         <i class="fas fa-chevron-down text-xs text-slate-400"></i>
                     </button>
 
@@ -198,7 +268,7 @@
                         <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 overflow-hidden">
                             <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Akun Wali Murid</p>
-                                <p class="text-xs font-bold text-slate-800 truncate mt-0.5">{{ auth()->user()->name ?? 'Wali Murid' }}</p>
+                                <p class="text-xs font-bold text-slate-800 truncate mt-0.5">{{ $headerUser->name ?? 'Wali Murid' }}</p>
                             </div>
                             
                             <a href="{{ url('/ortu/pengaturan') }}" class="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-600 transition-colors text-left border-b border-slate-50">

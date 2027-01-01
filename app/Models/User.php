@@ -18,19 +18,30 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
-        'username', // Telah ditambahkan agar diizinkan masuk ke database
+        'username',
         'email',
         'password',
-        'role',     // Telah ditambahkan agar diizinkan masuk ke database
+        'role',
+        'jabatan',
         'wali_kelas',
-        'kelas', // Tambahkan baris ini
-        'foto',                // TAMBAHAN BARU
-        'mata_pelajaran',      // TAMBAHAN BARU
-        'riwayat_pendidikan',  // TAMBAHAN BARU
+        'mata_pelajaran',
+        'riwayat_pendidikan',
+        'npwp',
+        'ttl',
+        'tmt_kerja',
+        'masa_kerja',
+        'golongan',
+        'alamat',
+        'kelas',
+        'status_siswa',
+        'nama_ortu',
+        'no_hp',
+        'siswa_id',
+        'foto',
     ];
 
     protected $table = 'user';
-    
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -53,6 +64,4 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    // Jika user bertindak sebagai siswa
-
 }

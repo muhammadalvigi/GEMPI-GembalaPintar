@@ -11,10 +11,17 @@
         opacity: 0;
         animation: fadeInUp 0.5s ease-out forwards;
     }
+    [x-cloak] { display: none !important; }
 </style>
 @endpush
 
 @section('content')
+@php
+    $cleanFotoPath = !empty($guru->foto) ? ltrim(preg_replace('#^storage/#', '', (string) $guru->foto), '/') : '';
+    $hasValidPhoto = $cleanFotoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($cleanFotoPath);
+    $initialPhotoUrl = $hasValidPhoto ? asset('storage/' . $cleanFotoPath) . '?v=' . time() : '';
+@endphp
+
 <!-- Header Utama -->
 <div class="mb-8">
     <h1 class="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
@@ -25,6 +32,14 @@
     </h1>
     <p class="text-slate-500 text-sm mt-1">Kelola informasi profil, foto, identitas, dan keamanan kata sandi Anda.</p>
 </div>
+
+<!-- Alert Notifikasi Sukses -->
+@if(session('success'))
+    <div class="mb-6 bg-emerald-50 text-emerald-700 p-4 rounded-2xl font-bold border border-emerald-200 shadow-sm flex items-center gap-3 text-sm">
+        <i class="fas fa-check-circle text-emerald-600 text-lg"></i>
+        <span>{{ session('success') }}</span>
+    </div>
+@endif
 
 <!-- Alert Notifikasi Error -->
 @if($errors->any())
@@ -38,24 +53,25 @@
     </div>
 @endif
 
-<!-- PERBAIKAN: Membungkus seluruh grid dengan Alpine.js state -->
+<!-- Membungkus seluruh grid dengan Alpine.js state -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" x-data="{ 
     openPhoto: false, 
-    hasPhoto: {{ $guru->foto ? 'true' : 'false' }}, 
-    photoUrl: '{{ $guru->foto ? asset('storage/' . $guru->foto) : '' }}' 
+    hasPhoto: {{ $hasValidPhoto ? 'true' : 'false' }}, 
+    photoUrl: '{{ $initialPhotoUrl }}',
+    removePhoto: false
 }">
     
     <!-- Kolom Kiri: Kartu Ringkasan Profil Guru -->
     <div class="space-y-6">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 text-center">
             
-            <!-- PERBAIKAN: Foto Profil Interaktif (Hover Zoom & Live Preview) -->
+            <!-- Foto Profil Interaktif (Hover Zoom & Live Preview) -->
             <div class="relative inline-block mb-4 group cursor-pointer transition-transform duration-300 hover:scale-105" @click="if(hasPhoto) openPhoto = true">
                 
                 <!-- Gambar (Muncul jika punya foto/baru dipilih) -->
                 <img :src="photoUrl" x-show="hasPhoto" alt="Foto Guru" class="w-28 h-28 rounded-full object-cover shadow-lg border-4 border-white mx-auto">
                 
-                <!-- Inisial (Muncul jika tidak ada foto) -->
+                <!-- Inisial (Muncul jika tidak ada foto / setelah dihapus) -->
                 <div x-show="!hasPhoto" class="w-28 h-28 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-4xl flex items-center justify-center shadow-lg shadow-blue-500/20 border-4 border-white mx-auto">
                     {{ strtoupper(substr($guru->name ?? 'G', 0, 1)) }}
                 </div>
@@ -95,6 +111,7 @@
             <ul class="list-disc pl-4 space-y-1.5 font-medium leading-relaxed text-slate-700">
                 <li>Klik pada foto profil untuk <strong>memperbesarnya</strong>.</li>
                 <li>Foto baru yang diunggah akan langsung muncul pratinjaunya (Live Preview).</li>
+                <li>Klik <strong>Hapus Foto</strong> lalu tekan <strong>Simpan Pengaturan</strong> untuk kembali ke avatar inisial.</li>
                 <li>Username digunakan untuk login ke portal guru.</li>
                 <li>Kosongkan kolom password baru jika tidak ingin mengganti password.</li>
             </ul>
@@ -114,22 +131,44 @@
             <form action="{{ route('guru.pengaturan.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="hapus_foto" :value="removePhoto ? '1' : '0'">
 
-                <!-- Unggah Foto Profil dengan JS Terintegrasi Alpine -->
+                <!-- Unggah Foto Profil + Tombol Hapus Foto (Sama seperti Pengaturan Ortu) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Unggah Foto Profil Baru</label>
-                    <input type="file" name="foto" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer transition-colors"
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Unggah Foto Profil Baru</label>
+                        <button type="button"
+                                x-show="hasPhoto"
+                                x-cloak
+                                @click="
+                                    hasPhoto = false;
+                                    photoUrl = '';
+                                    removePhoto = true;
+                                    if ($refs.fotoInput) $refs.fotoInput.value = '';
+                                "
+                                class="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 hover:text-rose-700 transition-colors cursor-pointer">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Hapus Foto</span>
+                        </button>
+                    </div>
+
+                    <input type="file" x-ref="fotoInput" name="foto" accept="image/jpeg,image/png,image/jpg,image/webp" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer transition-colors"
                     @change="
                         if ($event.target.files && $event.target.files[0]) {
                             let reader = new FileReader();
                             reader.onload = (e) => {
                                 photoUrl = e.target.result;
                                 hasPhoto = true;
+                                removePhoto = false;
                             };
                             reader.readAsDataURL($event.target.files[0]);
                         }
                     ">
-                    <p class="text-[11px] text-slate-400 mt-1">Format didukung: JPG, JPEG, PNG (Maksimal 2MB).</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Format didukung: JPG, JPEG, PNG, WEBP (Maksimal 2MB).</p>
+                    <p x-show="removePhoto" x-cloak class="text-[11px] font-bold text-rose-600 mt-1.5 flex items-center gap-1.5">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Foto profil ditandai untuk dihapus. Klik <strong>Simpan Pengaturan</strong> untuk menyimpan perubahan.</span>
+                    </p>
                 </div>
 
                 <div class="border-t border-slate-100 my-4"></div>
@@ -154,7 +193,7 @@
                         </div>
                     </div>
 
-                    <!-- TAMBAHAN: Input Riwayat Pendidikan -->
+                    <!-- Input Riwayat Pendidikan -->
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Riwayat Pendidikan</label>
                         <input type="text" name="riwayat_pendidikan" value="{{ old('riwayat_pendidikan', $guru->riwayat_pendidikan ?? '') }}" placeholder="Contoh: S1 Pendidikan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
@@ -174,7 +213,7 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Kata Sandi Baru</label>
                             <div class="relative" x-data="{ showPass: false }">
-                                <input :type="showPass ? 'text' : 'password'" name="password" placeholder="Minimal 8 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
+                                <input :type="showPass ? 'text' : 'password'" name="password" placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
                                 <button type="button" @click="showPass = !showPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition-colors text-sm">
                                     <i :class="showPass ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                                 </button>
@@ -193,7 +232,7 @@
                     </div>
                 </div>
 
-               <div class="pt-6 border-t border-slate-100 flex justify-end gap-3 mt-8">
+                <div class="pt-6 border-t border-slate-100 flex justify-end gap-3 mt-8">
                     <button type="button" onclick="window.location.href='{{ route('guru.dasbor') }}'" class="px-5 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors text-xs">
                         Batal
                     </button>

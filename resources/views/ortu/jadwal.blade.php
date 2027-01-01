@@ -333,11 +333,14 @@
                                                 @foreach($materiJadwal as $materi)
                                                     @php
                                                         $ekstensiMateri = $materi->file_path ? strtolower(pathinfo($materi->file_path, PATHINFO_EXTENSION)) : '';
-                                                        $judulTugasMateri = 'Tugas - ' . $materi->judul;
+                                                        $judulTugasMateri = 'Tugas Materi - ' . $materi->judul;
                                                         $submisiMateri = $riwayatPengumpulan
                                                             ->where('jadwal_id', $j->id)
                                                             ->whereNull('tugas_id')
-                                                            ->firstWhere('judul_tugas', $judulTugasMateri);
+                                                            ->first(function ($item) use ($judulTugasMateri, $materi) {
+                                                                return $item->judul_tugas === $judulTugasMateri
+                                                                    || $item->judul_tugas === 'Tugas - ' . $materi->judul;
+                                                            });
                                                     @endphp
                                                     <div class="p-4 rounded-2xl border border-slate-100 hover:border-emerald-200 bg-slate-50/70 space-y-3 transition-all">
                                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -465,6 +468,7 @@
                                                 @foreach($tugasJadwal as $tugas)
                                                     @php
                                                         $ekstensiTugas = $tugas->file_tugas ? strtolower(pathinfo($tugas->file_tugas, PATHINFO_EXTENSION)) : '';
+                                                        $judulTugasPR = 'Tugas PR - ' . $tugas->judul;
                                                         $lewatDeadline = $tugas->tenggat_waktu && now()->gt(\Carbon\Carbon::parse($tugas->tenggat_waktu)->endOfDay());
                                                         $submisi = $riwayatPengumpulan->firstWhere('tugas_id', $tugas->id);
                                                     @endphp
@@ -518,7 +522,7 @@
                                                                     data-jadwal-id="{{ $j->id }}"
                                                                     data-tugas-id="{{ $tugas->id }}"
                                                                     data-mapel="{{ $namaMapel }}"
-                                                                    data-judul="{{ $tugas->judul }}"
+                                                                    data-judul="{{ $judulTugasPR }}"
                                                                     onclick="openKumpulTugasModal(this)"
                                                                     class="w-full px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
                                                                     <i class="fas fa-camera"></i>

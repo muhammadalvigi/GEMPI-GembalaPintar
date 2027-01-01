@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use \App\Models\Concerns\BelongsToTahunAjaran;
 
 class Materi extends Model
 {
+    use BelongsToTahunAjaran;
     protected $table = 'materi';
     protected $guarded = ['id'];
 

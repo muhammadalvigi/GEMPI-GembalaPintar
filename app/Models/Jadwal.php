@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use \App\Models\Concerns\BelongsToTahunAjaran;
 
 class Jadwal extends Model
 {
+    use BelongsToTahunAjaran;
     protected $table = 'jadwal';
     
     // Sesuaikan dengan kolom asli di database Anda
