@@ -38,7 +38,7 @@
         <!-- Header & Logo Sekolah -->
         <div class="text-center mb-8">
             <div class="inline-block mb-3" data-aos="flip-left" data-aos-delay="300">
-                <img src="{{ asset('logogb1.png') }}" alt="Logo SD Gembala Baik 1" class="w-16 h-16 mx-auto object-contain drop-shadow-md">
+                <img src="{{ url('/logogb1.png', [], false) }}" alt="Logo SD Gembala Baik 1" class="w-16 h-16 mx-auto object-contain drop-shadow-md">
             </div>
             <h2 class="text-2xl font-black text-darkTheme tracking-tight" data-aos="fade-up" data-aos-delay="400">Portal Wali Murid</h2>
             <p class="text-gray-500 text-sm mt-1 font-medium" data-aos="fade-up" data-aos-delay="500">Masuk untuk memantau akademik siswa</p>
@@ -62,7 +62,7 @@
         @endif
         <!-- ====================================================== -->
 
-        <form action="{{ route('login.ortu.submit') }}" method="POST">
+        <form action="{{ route('login.ortu.submit', [], false) }}" method="POST">
             @csrf
             
             <!-- Input NISN / Username -->
@@ -83,7 +83,7 @@
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <i class="fa-solid fa-key text-gray-400"></i>
                     </div>
-                    <input :type="showPass ? 'text' : 'password'" name="password" placeholder="Masukkan kata sandi" class="w-full pl-11 pr-11 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white outline-none transition-all font-medium text-sm" required>
+                    <input type="password" autocomplete="current-password" :type="showPass ? 'text' : 'password'" name="password" placeholder="Masukkan kata sandi" class="w-full pl-11 pr-11 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white outline-none transition-all font-medium text-sm" required>
                     <button type="button" @click="showPass = !showPass" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-primary transition-colors focus:outline-none">
                         <i :class="showPass ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
                     </button>
@@ -96,7 +96,7 @@
                     <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary cursor-pointer">
                     <label for="remember" class="ml-2 text-sm text-gray-600 font-medium cursor-pointer">Ingat Saya</label>
                 </div>
-                <a href="{{ route('password.request') ?? '#' }}" class="text-sm font-bold text-primary hover:underline transition-colors">
+                <a href="{{ route('password.request', [], false) ?? '#' }}" class="text-sm font-bold text-primary hover:underline transition-colors">
                     Lupa Password?
                 </a>
             </div>
@@ -109,7 +109,7 @@
         
         <!-- Kembalikan ke Beranda -->
         <div class="mt-8 text-center border-t border-gray-100 pt-6" data-aos="fade-in" data-aos-delay="900">
-            <a href="{{ url('/') }}" class="inline-flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors font-bold">
+            <a href="{{ url('/', [], false) }}" class="inline-flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors font-bold">
                 <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
             </a>
         </div>
@@ -118,10 +118,9 @@
     <!-- Script AOS Animation -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({
-            once: true,
-            easing: 'ease-out-back'
-        });
+        if (window.AOS) { AOS.init({ once: true, easing: 'ease-out-back' }); }
+        // Cadangan: bila AOS gagal dimuat, tampilkan semua elemen agar halaman tidak kosong putih.
+        setTimeout(function () { document.querySelectorAll('[data-aos]:not(.aos-animate)').forEach(function (el) { el.classList.add('aos-animate'); el.style.opacity = '1'; el.style.transform = 'none'; }); }, 1500);
     </script>
 </body>
 </html>

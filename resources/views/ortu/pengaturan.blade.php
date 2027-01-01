@@ -354,7 +354,7 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Kata Sandi Baru</label>
                             <div class="relative" x-data="{ showPass: false }">
-                                <input :type="showPass ? 'text' : 'password'" name="password" placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
+                                <input type="password" autocomplete="current-password" :type="showPass ? 'text' : 'password'" name="password" placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
                                 <button type="button" @click="showPass = !showPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition-colors text-sm cursor-pointer">
                                     <i :class="showPass ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                                 </button>
@@ -364,7 +364,7 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Konfirmasi Kata Sandi Baru</label>
                             <div class="relative" x-data="{ showPassConf: false }">
-                                <input :type="showPassConf ? 'text' : 'password'" name="password_confirmation" placeholder="Ulangi kata sandi baru" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
+                                <input type="password" autocomplete="current-password" :type="showPassConf ? 'text' : 'password'" name="password_confirmation" placeholder="Ulangi kata sandi baru" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
                                 <button type="button" @click="showPassConf = !showPassConf" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition-colors text-sm cursor-pointer">
                                     <i :class="showPassConf ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                                 </button>

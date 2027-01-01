@@ -77,7 +77,7 @@
                 
                 <div class="flex items-center gap-4" data-aos="fade-down" data-aos-duration="1000">
                     <div class="w-16 h-16 flex items-center justify-center p-1 bg-white rounded-full shadow-sm hover:scale-110 transition-transform cursor-pointer">
-                        <img src="{{ asset('logogb1.png') }}" alt="Logo SD Gembala Baik 1" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/100x100/3B82F6/white?text=GB'">
+                        <img src="{{ url('/logogb1.png', [], false) }}" alt="Logo SD Gembala Baik 1" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/100x100/3B82F6/white?text=GB'">
                     </div>
                     <div>
                         <h1 class="font-black text-xl md:text-2xl text-darkBlue tracking-tight">SD Gembala Baik I</h1>
@@ -195,7 +195,7 @@
                     </div>
                     <h4 class="text-xl font-bold text-darkBlue mb-3 relative z-10">Portal Guru</h4>
                     <p class="text-[15px] text-gray-500 leading-relaxed mb-8 relative z-10 px-2">Akses untuk mengelola kelas, mengunggah materi, dan memberikan nilai.</p>
-                    <a href="{{ route('login.guru') }}" class="block w-full bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3.5 rounded-xl transition-colors duration-300 relative z-10">
+                    <a href="{{ route('login.guru', [], false) }}" class="block w-full bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3.5 rounded-xl transition-colors duration-300 relative z-10">
                         Masuk sebagai Guru
                     </a>
                 </div>
@@ -208,7 +208,7 @@
                     </div>
                     <h4 class="text-xl font-bold text-darkBlue mb-3 relative z-10">Siswa & Ortu</h4>
                     <p class="text-[15px] text-gray-500 leading-relaxed mb-8 relative z-10 px-2">Akses untuk mengikuti pelajaran, mengerjakan tugas, dan pantau nilai.</p>
-                    <a href="{{ route('login.ortu') }}" class="block w-full bg-white border-2 border-secondary text-secondary hover:bg-secondary hover:text-white font-bold py-3.5 rounded-xl transition-colors duration-300 relative z-10">
+                    <a href="{{ route('login.ortu', [], false) }}" class="block w-full bg-white border-2 border-secondary text-secondary hover:bg-secondary hover:text-white font-bold py-3.5 rounded-xl transition-colors duration-300 relative z-10">
                         Masuk Portal Siswa
                     </a>
                 </div>
@@ -260,9 +260,9 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-8 md:p-12 flex flex-col md:flex-row items-center gap-10" data-aos="zoom-in-up" data-aos-duration="1200">
                 <div class="flex items-center justify-center gap-8 shrink-0">
-                    <img src="{{ asset('logo-universitas-bina-sarana-informatika-ubsi.png') }}" alt="Logo UBSI" class="w-20 md:w-24 h-auto object-contain" onerror="this.src='https://placehold.co/100x100/1E3A8A/white?text=UBSI'">
+                    <img src="{{ url('/logo-universitas-bina-sarana-informatika-ubsi.png', [], false) }}" alt="Logo UBSI" class="w-20 md:w-24 h-auto object-contain" onerror="this.src='https://placehold.co/100x100/1E3A8A/white?text=UBSI'">
                     <div class="w-px h-16 bg-gray-200 hidden md:block"></div>
-                    <img src="{{ asset('logogb1.png') }}" alt="Logo SD Gembala Baik" class="w-20 md:w-24 h-auto object-contain" onerror="this.src='https://placehold.co/100x100/4A3219/white?text=GB'">
+                    <img src="{{ url('/logogb1.png', [], false) }}" alt="Logo SD Gembala Baik" class="w-20 md:w-24 h-auto object-contain" onerror="this.src='https://placehold.co/100x100/4A3219/white?text=GB'">
                 </div>
                 <div class="text-center md:text-left">
                     <div class="inline-block px-4 py-1.5 bg-blue-50 text-primary font-bold text-xs rounded-full uppercase tracking-wider mb-4">
@@ -302,14 +302,9 @@
         // 3. Pastikan halaman ditarik ke paling atas saat baru dimuat
         window.scrollTo(0, 0);
 
-        AOS.init({
-            once: false,           
-            mirror: true,          
-            offset: 80,            
-            duration: 1000,        
-            easing: 'ease-out-back', 
-            anchorPlacement: 'top-bottom'
-        });
+        if (window.AOS) { AOS.init({ once: false, mirror: true, offset: 80, duration: 1000, easing: 'ease-out-back', anchorPlacement: 'top-bottom' }); }
+        // Cadangan: bila AOS gagal dimuat, tampilkan semua elemen agar halaman tidak kosong putih.
+        setTimeout(function () { document.querySelectorAll('[data-aos]:not(.aos-animate)').forEach(function (el) { el.classList.add('aos-animate'); el.style.opacity = '1'; el.style.transform = 'none'; }); }, 1500);
 
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
