@@ -1,59 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GEMPI — Gembala Pintar
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem e-learning untuk **SD Gembala Baik 1 Pontianak**, dibangun dengan Laravel 12 dan Blade.
 
-## About Laravel
+GEMPI membantu sekolah mengelola kegiatan belajar-mengajar secara digital melalui tiga portal terpisah: **admin**, **guru**, dan **orang tua**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Portal Admin
+- Dashboard dan pencarian data
+- Data guru dan data siswa (tambah, ubah, hapus, cetak)
+- Manajemen kelas, jadwal pelajaran, dan mata pelajaran
+- Tahun akademik dan pengumuman
+- Absensi per jadwal beserta cetak rekap
+- Materi dan tugas per jadwal
+- Input, penguncian, dan cetak nilai rapor
+- Pengaturan aplikasi dan backup database
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Portal Guru
+- Dashboard dan pengaturan akun
+- Data siswa beserta export ke Excel
+- Jadwal mengajar dan absensi
+- Kelola materi dan tugas untuk beberapa jadwal sekaligus
+- Pemeriksaan dan penilaian pengumpulan tugas siswa, tersinkron ke buku nilai
 
-## Learning Laravel
+### Portal Orang Tua
+- Portal khusus orang tua untuk memantau kegiatan belajar anak
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Fitur Umum
+- Halaman beranda dan kalender akademik
+- Login terpisah untuk admin, guru, dan orang tua
+- Lupa sandi melalui email
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi
 
-## Laravel Sponsors
+- PHP 8.2+
+- Laravel 12
+- Blade (template engine)
+- Maatwebsite Excel (export data)
+- MySQL / MariaDB
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Cara Menjalankan
 
-### Premium Partners
+```bash
+git clone https://github.com/muhammadalvigi/GEMPI-GembalaPintar.git
+cd GEMPI-GembalaPintar
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Atur koneksi database pada file `.env`, lalu jalankan migrasi dan server lokal:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Aplikasi dapat diakses melalui `http://127.0.0.1:8000`.
 
-## Code of Conduct
+> Jangan pernah meng-commit file `.env` ke repository — file tersebut berisi kredensial database dan kunci aplikasi.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Struktur Proyek
 
-## Security Vulnerabilities
+```
+app/Http/Controllers/   Controller admin, guru, orang tua, dan autentikasi
+app/Models/             Model data (kelas, jadwal, materi, tugas, nilai, dll.)
+database/migrations/    Skema tabel database
+resources/views/        Tampilan Blade untuk admin, guru, orang tua, dan auth
+routes/web.php          Definisi rute aplikasi
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pengembang
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Dikembangkan oleh [Muhammad Alvigi](https://github.com/muhammadalvigi).
